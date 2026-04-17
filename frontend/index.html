@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialNet</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ══ NAVBAR ══════════════════════════════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+    <a href="#" class="nav-logo" onclick="navigate('wall')">
+        <span class="logo-icon">◈</span>SocialNet
+    </a>
+
+    <div class="nav-links" id="nav-links">
+        <a href="#" class="nav-link hidden auth-link" id="nav-wall" onclick="navigate('wall')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            Zeď
+        </a>
+        <a href="#" class="nav-link hidden auth-link" id="nav-users" onclick="navigate('users')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Uživatelé
+        </a>
+        <a href="#" class="nav-link hidden auth-link dm-nav-link" id="nav-messages" onclick="navigate('messages')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Zprávy
+            <span class="dm-badge hidden" id="dm-badge">0</span>
+        </a>
+        <a href="#" class="nav-link" id="nav-login" onclick="navigate('login')">Přihlásit se</a>
+        <a href="#" class="nav-link" id="nav-register" onclick="navigate('register')">Registrace</a>
+        <button class="btn btn-ghost hidden auth-link" id="btn-logout" onclick="logout()">Odhlásit</button>
+        <div class="user-chip hidden auth-link" id="user-chip" onclick="navigate('profile')"></div>
+    </div>
+
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+
+<main class="main-content">
+
+    <!-- ── LOGIN ──────────────────────────────────────────────────────── -->
+    <div class="page" id="page-login">
+        <div class="auth-card">
+            <div class="auth-logo">◈</div>
+            <h1 class="auth-title">Vítej zpátky</h1>
+            <p class="auth-sub">Přihlas se ke svému účtu</p>
+            <div class="form-group">
+                <label>Uživatelské jméno</label>
+                <input type="text" id="login-username" placeholder="jan.novak" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label>Heslo</label>
+                <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <div class="error-msg" id="login-error"></div>
+            <button class="btn btn-primary w-full" onclick="doLogin()">Přihlásit se</button>
+            <p class="auth-switch">Nemáš účet? <a href="#" onclick="navigate('register')">Zaregistruj se</a></p>
+        </div>
+    </div>
+
+    <!-- ── REGISTER ────────────────────────────────────────────────────── -->
+    <div class="page hidden" id="page-register">
+        <div class="auth-card">
+            <div class="auth-logo">◈</div>
+            <h1 class="auth-title">Nový účet</h1>
+            <p class="auth-sub">Přidej se k naší komunitě</p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Jméno</label>
+                    <input type="text" id="reg-firstname" placeholder="Jan">
+                </div>
+                <div class="form-group">
+                    <label>Příjmení</label>
+                    <input type="text" id="reg-lastname" placeholder="Novák">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Věk</label>
+                    <input type="number" id="reg-age" placeholder="18" min="13" max="120">
+                </div>
+                <div class="form-group">
+                    <label>Pohlaví</label>
+                    <select id="reg-gender">
+                        <option value="male">Muž</option>
+                        <option value="female">Žena</option>
+                        <option value="other">Jiné</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Uživatelské jméno</label>
+                <input type="text" id="reg-username" placeholder="jan.novak">
+            </div>
+            <div class="form-group">
+                <label>Heslo <small>(min. 6 znaků)</small></label>
+                <input type="password" id="reg-password" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>Profilová fotografie <small>(volitelná)</small></label>
+                <div class="file-upload-area" id="avatar-upload-area"
+                     onclick="document.getElementById('reg-avatar-raw').click()">
+                    <div class="file-upload-preview" id="avatar-preview">
+                        <span class="upload-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </span>
+                        <span>Klikni pro nahrání</span>
+                        <small>Bude možné oříznout</small>
+                    </div>
+                </div>
+                <input type="file" id="reg-avatar-raw" accept="image/*" style="display:none"
+                       onchange="openCropper(this, 'reg-avatar-cropped', 'avatar-preview', 1)">
+                <input type="hidden" id="reg-avatar-cropped">
+            </div>
+            <div class="error-msg" id="reg-error"></div>
+            <button class="btn btn-primary w-full" onclick="doRegister()">Zaregistrovat se</button>
+            <p class="auth-switch">Už máš účet? <a href="#" onclick="navigate('login')">Přihlásit se</a></p>
+        </div>
+    </div>
+
+
+    <div class="page hidden" id="page-wall">
+        <div class="wall-layout">
+            <div class="feed-container">
+              
+                <div class="stories-bar" id="stories-bar"></div>
+
+                <div class="new-post-card card">
+                    <div class="new-post-author" id="new-post-author-chip"></div>
+                    <div class="form-group">
+                        <input type="text" id="post-title" placeholder="Nadpis příspěvku...">
+                    </div>
+                    <div class="form-group">
+                        <textarea id="post-content" placeholder="Co se děje?" rows="3"></textarea>
+                    </div>
+                    <div id="post-image-preview-wrap" class="image-preview-wrap hidden">
+                        <img id="post-image-preview-img" alt="">
+                        <button class="img-remove-btn" onclick="removePostImage()">✕</button>
+                    </div>
+                    <div class="post-footer-bar">
+                        <label class="file-btn" onclick="document.getElementById('post-image-raw').click()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                            Foto
+                        </label>
+                        <input type="file" id="post-image-raw" accept="image/*" style="display:none"
+                               onchange="openCropper(this, 'post-image-cropped', 'post-image-preview-img', 16/9)">
+                        <input type="hidden" id="post-image-cropped">
+                        <button class="btn btn-primary" onclick="submitPost()">Publikovat</button>
+                    </div>
+                </div>
+
+                <div id="posts-feed"></div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="page hidden" id="page-users">
+        <div class="section-header">
+            <h2>Komunita</h2>
+            <span class="user-count" id="user-count"></span>
+        </div>
+        <div class="search-bar-wrap">
+            <input type="text" id="user-search" placeholder="Hledat uživatele..." oninput="filterUsers()">
+        </div>
+        <div class="users-grid" id="users-grid"></div>
+    </div>
+
+    <div class="page hidden" id="page-user-detail">
+        <div id="user-detail-content"></div>
+    </div>
+
+    <div class="page hidden" id="page-profile">
+        <div id="profile-content"></div>
+    </div>
+
+    <div class="page hidden" id="page-messages">
+        <div class="messages-layout">
+            <div class="conversations-panel" id="conversations-panel">
+                <div class="conv-header">
+                    <h3>Zprávy</h3>
+                    <button class="btn btn-sm btn-outline" onclick="openNewConvModal()">+ Nová</button>
+                </div>
+                <div class="conv-tabs">
+                    <div class="conv-tab active" id="tab-dm" onclick="switchConvTab('dm')">Přímé</div>
+                    <div class="conv-tab" id="tab-groups" onclick="switchConvTab('groups')">Skupiny</div>
+                </div>
+                <div id="conversations-list"></div>
+            </div>
+            <div class="chat-panel" id="chat-panel">
+                <div class="chat-empty" id="chat-empty">
+                    <div class="chat-empty-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <p>Vyber konverzaci nebo začni novou</p>
+                </div>
+                <div class="chat-active hidden" id="chat-active">
+                    <div class="chat-topbar" id="chat-topbar"></div>
+                    <div class="chat-messages" id="chat-messages"></div>
+                    <div class="chat-input-row">
+                        <button class="chat-img-btn" title="Poslat foto" onclick="document.getElementById('chat-img-input').click()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        </button>
+                        <input type="file" id="chat-img-input" accept="image/*" style="display:none" onchange="sendImageMessage(this)">
+                        <input type="text" id="chat-input" placeholder="Napiš zprávu..." autocomplete="off">
+                        <button class="btn btn-primary chat-send-btn" onclick="sendMessage()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ══ MODAL — Likes ════════════════════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="likes-modal" onclick="closeLikesModal(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Líbí se</h3>
+            <button class="modal-close" onclick="closeLikesModal()">✕</button>
+        </div>
+        <div id="likes-list" style="padding:1rem;overflow-y:auto;max-height:60vh"></div>
+    </div>
+</div>
+
+<!-- ══ MODAL — Editace příspěvku ═════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="edit-post-modal" onclick="closeEditPostModal(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Upravit příspěvek</h3>
+            <button class="modal-close" onclick="closeEditPostModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="edit-post-id">
+            <div class="form-group">
+                <label>Nadpis</label>
+                <input type="text" id="edit-post-title">
+            </div>
+            <div class="form-group">
+                <label>Text</label>
+                <textarea id="edit-post-content" rows="5"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Obrázek <small>(volitelný)</small></label>
+                <div id="edit-post-img-preview-wrap" class="image-preview-wrap hidden">
+                    <img id="edit-post-img-preview" alt="">
+                    <button class="img-remove-btn" onclick="removeEditPostImage()">✕</button>
+                </div>
+                <label class="file-btn" onclick="document.getElementById('edit-post-image-raw').click()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    Změnit obrázek
+                </label>
+                <input type="file" id="edit-post-image-raw" accept="image/*" style="display:none"
+                       onchange="openCropper(this, 'edit-post-image-cropped', 'edit-post-img-preview', 16/9)">
+                <input type="hidden" id="edit-post-image-cropped">
+                <input type="hidden" id="edit-post-remove-image" value="0">
+            </div>
+            <div class="error-msg" id="edit-post-error"></div>
+            <button class="btn btn-primary w-full" onclick="saveEditedPost()">Uložit změny</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL — Nová DM konverzace ══════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="new-conv-modal" onclick="closeNewConvModal(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Nová zpráva</h3>
+            <button class="modal-close" onclick="closeNewConvModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Hledat uživatele</label>
+                <input type="text" id="new-conv-search" placeholder="Jméno..."
+                       oninput="searchUsersForConv()">
+            </div>
+            <div id="new-conv-results"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL — Nová skupina ════════════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="new-group-modal" onclick="closeNewGroupModal(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Nová skupina</h3>
+            <button class="modal-close" onclick="closeNewGroupModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Název skupiny</label>
+                <input type="text" id="new-group-name" placeholder="Moje skupina...">
+            </div>
+            <div class="form-group">
+                <label>Přidat členy</label>
+                <input type="text" id="group-member-search" placeholder="Hledat uživatele..."
+                       oninput="searchForGroupMembers()">
+            </div>
+            <div class="members-checkboxes" id="group-members-list"></div>
+            <div class="error-msg" id="new-group-error"></div>
+            <button class="btn btn-primary w-full" onclick="createGroup()">Vytvořit skupinu</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL — Followers / Following ══════════════════════════════════ -->
+<div class="modal-overlay hidden" id="follow-modal" onclick="closeFollowModal(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="follow-modal-title">Sledovatelé</h3>
+            <button class="modal-close" onclick="closeFollowModal()">✕</button>
+        </div>
+        <div id="follow-list" style="padding:1rem;overflow-y:auto;max-height:60vh"></div>
+    </div>
+</div>
+
+<!-- ══ MODAL — Story upload ════════════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="story-upload-modal" onclick="closeStoryUploadModal(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Přidat story</h3>
+            <button class="modal-close" onclick="closeStoryUploadModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Fotografie</label>
+                <div class="file-upload-area" onclick="document.getElementById('story-img-raw').click()">
+                    <div class="file-upload-preview" id="story-img-preview">
+                        <span class="upload-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </span>
+                        <span>Klikni pro nahrání</span>
+                        <small>Zobrazí se 24 hodin</small>
+                    </div>
+                </div>
+                <input type="file" id="story-img-raw" accept="image/*" style="display:none"
+                       onchange="previewStoryImage(this)">
+                <input type="hidden" id="story-img-cropped">
+            </div>
+            <div class="form-group">
+                <label>Popis <small>(volitelný)</small></label>
+                <input type="text" id="story-caption" placeholder="Co se děje?">
+            </div>
+            <div class="error-msg" id="story-upload-error"></div>
+            <button class="btn btn-primary w-full" onclick="uploadStory()">Zveřejnit story</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL — Cropper ════════════════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="crop-modal">
+    <div class="modal-box crop-modal-box">
+        <div class="modal-header">
+            <h3>Oříznout obrázek</h3>
+        </div>
+        <div class="crop-container">
+            <img id="crop-image" alt="">
+        </div>
+        <div class="crop-controls">
+            <button class="btn btn-ghost" onclick="cancelCrop()">Zrušit</button>
+            <button class="btn btn-primary" onclick="confirmCrop()">Potvrdit ořez</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
